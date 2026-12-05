@@ -97,19 +97,6 @@
    "no": "30"
   },
   {
-   "client": "Мишель Ш.",
-   "tx": "sale",
-   "towns": [
-    "Monaco"
-   ],
-   "apt": true,
-   "beds": 1,
-   "area": 45,
-   "budget": 2000000,
-   "note": "ARCHIVED in app 2026-11-24 (was СУПЕР-ПРИОРИТЕТ 🔥🔥🔥). Card O-0121 Monaco-Ville, 2 rue des Spélugues, 1 580 000 €.",
-   "no": "13"
-  },
-  {
    "client": "Elli K.",
    "tx": "sale",
    "towns": [
