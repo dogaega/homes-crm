@@ -1,5 +1,5 @@
 {
- "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-08 09:04 (Юрий and Илья cards re-read; no new cards, day counters changed; other entries carried forward). Names are internal — never put them in messages to agents.",
+ "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-09 09:05 (Юрий and персонал cards re-read; no new cards, day counters changed; other entries carried forward). Names are internal — never put them in messages to agents.",
  "requests": [
   {
    "client": "Юрий Х.",
@@ -23,7 +23,7 @@
    ],
    "apt": true,
    "budget": 600000,
-   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 40 дней as of 2026-12-08 for O-0765 (478k centre terrace), 36/38 дней for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
+   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 41 день as of 2026-12-09 for O-0765 (478k centre terrace), 41 день for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
    "no": ""
   },
   {
@@ -171,7 +171,7 @@
    "beds": 1,
    "area": 75,
    "budget": 20000,
-   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 39 дней (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
+   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 47 дней as of 2026-12-09 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
    "no": "32"
   },
   {
