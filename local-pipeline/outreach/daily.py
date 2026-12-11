@@ -38,6 +38,12 @@ from sync import netwait  # noqa: E402,F401
 from sync.worker_client import WorkerClient  # noqa: E402
 
 PORTALS = re.compile(r"properties\.lefigaro\.com|immobilier\.notaires\.fr", re.I)
+# Scope (Mark, 2026-12-11): outreach only about Les Voiles du Cap, Roquebrune-Cap-Martin.
+SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap", re.I)
+# Never contact (Mark, 2026-12-11): Sotrim, and anyone at Sotrim. Mark has not yet confirmed which
+# Sotrim contacts are Patrizia's, so the whole agency is excluded until he says otherwise.
+NO_CONTACT_AGENCY = re.compile(r"sotrim", re.I)
+NO_CONTACT_EMAILS = {"sotrim@monaco.mc"}
 MOBILE = re.compile(r"^(?:\+?33|0)\s*[67]|^\+?377\s*[46]")
 NOW = dt.datetime.now(dt.timezone.utc)
 MY_WA = "+357 96 146814"  # Mark's WhatsApp: emails and forms ask agencies to reply there
@@ -231,6 +237,23 @@ def mandate_source(prop: dict) -> dict | None:
     if len(agencies) == 1:
         return {**srcs[0], "why": "only agency listing it"}
     return {**sorted(srcs, key=lambda s: s.get("first_seen_at") or "")[0], "why": f"listed first of {len(agencies)} agencies"}
+
+
+def in_scope(p: dict) -> bool:
+    """A matched property that is in Les Voiles du Cap (building name, listing title or URL)."""
+    text = " ".join([str(p.get("building_name") or ""), str(p.get("title") or "")] +
+                    [f"{s.get('listing_title') or ''} {s.get('source_url') or ''} {s.get('building_name') or ''}" for s in p.get("sources") or []])
+    return bool(SCOPE.search(text))
+
+
+def no_contact(src: dict, *contacts: dict | None) -> str | None:
+    """Why nobody at this agency may be written to, or None."""
+    if NO_CONTACT_AGENCY.search(str(src.get("agency") or "")):
+        return "agency on the do-not-contact list"
+    for c in contacts:
+        if c and ((c.get("email") or "").lower() in NO_CONTACT_EMAILS or NO_CONTACT_AGENCY.search(str(c.get("name") or ""))):
+            return "contact on the do-not-contact list"
+    return None
 
 
 def eligible(p: dict) -> bool:
@@ -456,6 +479,7 @@ def main() -> None:
         floor = (req_c.get(rid) or {}).get("price_min_hard")
         if floor:
             props = [p for p in props if p.get("price") and p["price"] >= floor]
+        props = [p for p in props if in_scope(p)]
         for p in props:
             if p["id"] not in fresh:
                 continue
@@ -545,6 +569,10 @@ def main() -> None:
                           "email": f["emails"][0] if f.get("emails") else None, "contact_id": None}
                 why_person = "found on the " + ("listing page" if src.get("source_url") else "agency site")
         person = person or {"name": None, "phone": None, "email": None, "contact_id": None}
+        blocked = no_contact(src, person, {"email": f["emails"][0]} if f.get("emails") else None)
+        if blocked:
+            print(f"skip {agency}: {blocked}")
+            continue
         if allow_known and clean_email(src.get("agent_email") or src.get("agency_email")):
             # the listing's own address beats a colleague from another branch (Laforêt Solliès-Pont, 29.10)
             person = {**person, "email": clean_email(src.get("agent_email") or src.get("agency_email"))}
