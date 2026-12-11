@@ -42,6 +42,10 @@ PORTALS = re.compile(r"properties\.lefigaro\.com|immobilier\.notaires\.fr", re.I
 SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap", re.I)
 # Never contact (Mark, 2026-12-11): Sotrim, and anyone at Sotrim. Mark has not yet confirmed which
 # Sotrim contacts are Patrizia's, so the whole agency is excluded until he says otherwise.
+# Target (Mark, 2026-12-11): apartments around €2 million — here €1.8M to €2.2M.
+TARGET_PRICE = (1_800_000, 2_200_000)
+TARGET_KIND = re.compile(r"apart|appart|flat|studio|penthouse|duplex|loft", re.I)
+NOT_TARGET = re.compile(r"villa|house|maison|parking|garage|cave|cellar|office|bureau|shop|commerce|terrain|land", re.I)
 NO_CONTACT_AGENCY = re.compile(r"sotrim", re.I)
 NO_CONTACT_EMAILS = {"sotrim@monaco.mc"}
 MOBILE = re.compile(r"^(?:\+?33|0)\s*[67]|^\+?377\s*[46]")
@@ -244,6 +248,16 @@ def in_scope(p: dict) -> bool:
     text = " ".join([str(p.get("building_name") or ""), str(p.get("title") or "")] +
                     [f"{s.get('listing_title') or ''} {s.get('source_url') or ''} {s.get('building_name') or ''}" for s in p.get("sources") or []])
     return bool(SCOPE.search(text))
+
+
+def target(p: dict) -> bool:
+    """An apartment priced around €2M. Villas, houses and parking/cellars are out."""
+    lo, hi = TARGET_PRICE
+    if not p.get("price") or not (lo <= p["price"] <= hi):
+        return False
+    kinds = " ".join([str(p.get("property_type") or ""), str(p.get("property_name") or "")] +
+                     [str(s.get("property_type") or "") for s in p.get("sources") or []])
+    return bool(TARGET_KIND.search(kinds)) and not NOT_TARGET.search(kinds)
 
 
 def no_contact(src: dict, *contacts: dict | None) -> str | None:
@@ -479,7 +493,7 @@ def main() -> None:
         floor = (req_c.get(rid) or {}).get("price_min_hard")
         if floor:
             props = [p for p in props if p.get("price") and p["price"] >= floor]
-        props = [p for p in props if in_scope(p)]
+        props = [p for p in props if in_scope(p) and target(p)]
         for p in props:
             if p["id"] not in fresh:
                 continue
