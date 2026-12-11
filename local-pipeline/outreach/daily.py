@@ -44,6 +44,7 @@ SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap", re.I)
 # Sotrim contacts are Patrizia's, so the whole agency is excluded until he says otherwise.
 # Target (Mark, 2026-12-11): apartments around €2 million — here €1.8M to €2.2M.
 TARGET_PRICE = (1_800_000, 2_200_000)
+TARGET_BEDROOMS = 3  # at least this many; a listing with no bedroom count is left out
 TARGET_KIND = re.compile(r"apart|appart|flat|studio|penthouse|duplex|loft", re.I)
 NOT_TARGET = re.compile(r"villa|house|maison|parking|garage|cave|cellar|office|bureau|shop|commerce|terrain|land", re.I)
 NO_CONTACT_AGENCY = re.compile(r"sotrim", re.I)
@@ -251,12 +252,16 @@ def in_scope(p: dict) -> bool:
 
 
 def target(p: dict) -> bool:
-    """An apartment priced around €2M. Villas, houses and parking/cellars are out."""
+    """An apartment priced around €2M with at least 3 bedrooms. Villas, houses and parking/cellars are out."""
     lo, hi = TARGET_PRICE
     if not p.get("price") or not (lo <= p["price"] <= hi):
         return False
     kinds = " ".join([str(p.get("property_type") or ""), str(p.get("property_name") or "")] +
                      [str(s.get("property_type") or "") for s in p.get("sources") or []])
+    beds = [p.get("bedrooms")] + [s.get("bedrooms") for s in p.get("sources") or []]
+    beds = [b for b in beds if isinstance(b, (int, float))]
+    if not beds or max(beds) < TARGET_BEDROOMS:
+        return False
     return bool(TARGET_KIND.search(kinds)) and not NOT_TARGET.search(kinds)
 
 
