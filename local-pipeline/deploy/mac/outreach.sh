@@ -6,9 +6,8 @@ P=/opt/miniconda3/bin/python3
 log=~/Library/Logs/monaco-outreach.log
 case "$1" in
   plan)
-    # the sheet first, then today's matches → queue (one planner at a time)
+    # today's Voiles du Cap matches → queue (one planner at a time). Artem's sheet is not read any more.
     pgrep -f "outreach.daily" >/dev/null && exit 0
-    $P -c "import sys; sys.path.insert(0,'.'); from sync import netwait; from sync.worker_client import WorkerClient; print(WorkerClient(timeout=180).request('POST','/sync/requests-sheet',{}))" >> $log 2>&1
     # Mark 29.10: also fill agencies' contact forms ("applications"), not only emails.
     $P -m outreach.daily --forms >> $log 2>&1 ;;
   send)    $P -m outreach.send --once >> $log 2>&1

@@ -33,7 +33,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from outreach.contact_finder import find as find_contacts  # noqa: E402
 from outreach.llm import chat_json  # noqa: E402
-from outreach.request_groups import from_criteria, group_lines, team_requests  # noqa: E402
+from outreach.request_groups import from_criteria, group_lines  # noqa: E402
 from sync import netwait  # noqa: E402,F401
 from sync.worker_client import WorkerClient  # noqa: E402
 
@@ -98,57 +98,13 @@ def criteria(r: dict) -> dict | None:
             "area": c.get("area_min"), "budget": None if c.get("no_budget_floor") else c.get("price_max")}
 
 
-PRIORITY = json.loads((Path(__file__).resolve().parents[1] / "data" / "request_priority.json").read_text())
-HOT = re.compile(r"срочно|готов смотреть|смотреть сейчас|актуально|asap|urgent|сейчас", re.I)
-
-
-def priority(r: dict) -> tuple[int, str]:
-    """Score a client request so the hottest ones get outreach first. -1 = skip for now."""
-    c, no = r["c"], r["c"].get("sheet_no") or ""
-    if r.get("extra"):  # Mark's own ad-hoc requests (data/extra_requests.json)
-        return r.get("priority", 100), r.get("note") or "Mark's request"
-    if no in PRIORITY.get("skip", {}):
-        return -1, PRIORITY["skip"][no]
-    if not c.get("price_max"):
-        return -1, "no budget in the sheet — matches would be guesses"
-    if (c.get("status") or "").strip() == "Уточнить":
-        return -1, "needs details first (status Уточнить)"
-    if c.get("status") and not c["status"].strip().startswith(("Подбор", "Новый")):
-        return -1, f"status {c['status'].strip()} in Artem's sheet"
-    score, why = 0, []
-    if c.get("deadline"):
-        try:
-            days = (dt.datetime.strptime(c["deadline"], "%d.%m.%Y").date() - dt.date.today()).days
-            if days <= 14:
-                score += 40; why.append(f"deadline {c['deadline']}")
-        except ValueError:
-            pass
-    if no in PRIORITY.get("mark_priority", {}):
-        score += 60; why.append("Mark's top priority")
-    if no in PRIORITY.get("app_fire", []):
-        score += 40; why.append("🔥 priority in Artem's app")
-    elif no in PRIORITY.get("artem_active", []):
-        score += 30; why.append("on Artem's cards")
-    row = team_raw().get(no.lstrip("0")) or {}
-    if re.search(r"срочно|приоритет|🔥|высок", row.get("Приоритет") or "", re.I):
-        score += 20; why.append("priority in Artem's sheet")
-    last = row.get("Последняя отправка") or ""
-    m = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", last)
-    if not m or (dt.date.today() - dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1)))).days > 3:
-        score += 10; why.append("nothing sent to the client lately")
-    text = f"{c.get('notes') or ''} {c.get('location_text') or ''}"
-    recent = [d for d in re.findall(r"\b(\d{1,2})\.(\d{2})\b", text)
-              if 0 <= (dt.date.today() - dt.date(dt.date.today().year, int(d[1]), int(d[0]))).days <= 7] if text else []
-    if HOT.search(text) or recent:
-        score += 15; why.append("recent / urgent note")
-    score += {"Подбор": 10, "Новый": 5}.get((c.get("status") or "").strip(), 0)
-    if c.get("price_max") and c.get("cities"):
-        score += 10
-    else:
-        why.append("vague criteria")
-    return score, ", ".join(why) or "normal"
-
-
+# The one request this planner works on (Mark, 2026-12-12). Its criteria are the same ones
+# the target() filter enforces, so the matcher and the filter agree.
+VOILES_REQUEST = {"id": "voiles-du-cap-3br-2m", "name": "Les Voiles du Cap, 3+ bed apartment ~€2M", "c": {
+    "sheet_no": "VDC", "transaction_type": "sale", "cities": ["Roquebrune-Cap-Martin"], "kind": "apartment",
+    "bedrooms_min": 3, "price_min_hard": TARGET_PRICE[0], "price_max": TARGET_PRICE[1], "price_max_hard": TARGET_PRICE[1],
+    "location_text": "Les Voiles du Cap", "no_budget_floor": False}}
+PRIORITY: dict = {}
 def on_whatsapp(phone: str) -> bool:
     """Ask the local Baileys service whether the number has WhatsApp (no message is sent)."""
     import requests
@@ -195,27 +151,6 @@ def emailed_domains() -> set[str]:
         from sync.worker_client import WorkerClient
         _SENT_CACHE = WorkerClient(timeout=120).request("GET", "/sync/outreach/queue?status=sent")["messages"]
     return {_dom(m.get("to_address")) for m in _SENT_CACHE if m.get("channel") == "email"} | set(PRIOR["domains"])
-
-
-_TEAM_RAW: dict | None = None
-
-
-def team_raw() -> dict:
-    """Artem's «Клиенты» rows by request number (Приоритет, Последняя отправка, Причины отказов …)."""
-    global _TEAM_RAW
-    if _TEAM_RAW is None:
-        import csv
-        import io
-        import urllib.parse
-        import requests
-        url = ("https://docs.google.com/spreadsheets/d/10nkjBwS9ZsWz2QUOiWsPZV2CV3zPwEms56V8P9DT6UI/gviz/tq?tqx=out:csv&sheet="
-               + urllib.parse.quote("Клиенты"))
-        try:
-            rows = csv.DictReader(io.StringIO(requests.get(url, timeout=60).content.decode("utf-8")))
-            _TEAM_RAW = {(x.get("№ запроса") or "").lstrip("0"): x for x in rows if x.get("№ запроса")}
-        except Exception:  # noqa: BLE001
-            _TEAM_RAW = {}
-    return _TEAM_RAW
 
 
 def form_usable(url: str) -> bool:
@@ -429,19 +364,11 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="draft and print, queue nothing")
     args = ap.parse_args()
     w = WorkerClient(timeout=180)
-    reqs = w.request("GET", "/sync/outreach/requests")["requests"]
-    reqs = [r for r in reqs if r["c"].get("sheet_no")]  # "Запросы клиентов" rows only (not retired WORK FRANCE ones)
-    # Mark's ad-hoc requests that are not in Artem's sheet (e.g. Cap-d'Ail under €500k, 29.10).
-    extra_path = Path(__file__).resolve().parents[1] / "data" / "extra_requests.json"
+    # Only one request now (Mark, 2026-12-12): Les Voiles du Cap, apartments with 3+ bedrooms around €2M.
+    # Artem's sheet and app are no longer read; nothing else is planned.
+    reqs = [VOILES_REQUEST]
+    prio = {r["id"]: (100, "Les Voiles du Cap only") for r in reqs}
     req_extra: dict = {}
-    if extra_path.exists():
-        reqs += [{**x, "extra": True} for x in json.loads(extra_path.read_text())]
-        req_extra = {x["id"]: x for x in json.loads(extra_path.read_text())}
-    # Hottest clients first (deadline, Artem's call cards, recent notes); skipped ones (e.g. Mareterra for now) get nothing.
-    prio = {r["id"]: priority(r) for r in reqs}
-    for r in sorted(reqs, key=lambda r: -prio[r["id"]][0]):
-        print(f"  priority {prio[r['id']][0]:>3}  №{r['c'].get('sheet_no')} {r['name'][:40]} — {prio[r['id']][1]}")
-    reqs = [r for r in reqs if prio[r["id"]][0] >= 0]
     crit = [c for c in (criteria(r) for r in reqs) if c]
     names = {r["id"]: f"{r['name']} (№{r['c'].get('sheet_no') or '?'})" for r in reqs}
 
@@ -454,11 +381,7 @@ def main() -> None:
     req_line = {r["id"]: req_text(r["c"]) for r in reqs}
     req_c = {r["id"]: r["c"] for r in reqs}
 
-    try:  # Artem's «Клиенты» rows carry the wishes (furnished, Belle Époque…) the CRM criteria lack
-        TEAM = {str(t.get("no") or "").lstrip("0"): t for t in team_requests() if t.get("no")}
-    except Exception as e:  # noqa: BLE001
-        print(f"team sheet unavailable: {e}")
-        TEAM = {}
+    TEAM: dict = {}  # Artem's sheet is no longer read
 
     def related_requests(g: dict, props: list[dict]) -> str:
         """At most 2 client requests to share: same rent/sale and same area as the properties we ask about, hottest first."""
