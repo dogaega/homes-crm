@@ -42,9 +42,10 @@ PORTALS = re.compile(r"properties\.lefigaro\.com|immobilier\.notaires\.fr", re.I
 SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap", re.I)
 # Never contact (Mark, 2026-12-11): Sotrim, and anyone at Sotrim. Mark has not yet confirmed which
 # Sotrim contacts are Patrizia's, so the whole agency is excluded until he says otherwise.
-# Target (Mark, 2026-12-11): apartments around €2 million — here €1.8M to €2.2M.
-TARGET_PRICE = (1_800_000, 2_200_000)
-TARGET_BEDROOMS = 3  # at least this many; a listing with no bedroom count is left out
+# Who to write to (Mark, 2026-12-12): every agency with at least one apartment in Les Voiles du Cap.
+# The question asked is for 3+ bedrooms around €2M (see ASK_LINE); price or size of their listing does not matter.
+TARGET_PRICE = (1_800_000, 2_200_000)  # the price the client wants: quoted in the question
+TARGET_BEDROOMS = 3
 TARGET_KIND = re.compile(r"apart|appart|flat|studio|penthouse|duplex|loft", re.I)
 NOT_TARGET = re.compile(r"villa|house|maison|parking|garage|cave|cellar|office|bureau|shop|commerce|terrain|land", re.I)
 NO_CONTACT_AGENCY = re.compile(r"sotrim", re.I)
@@ -100,9 +101,9 @@ def criteria(r: dict) -> dict | None:
 
 # The one request this planner works on (Mark, 2026-12-12). Its criteria are the same ones
 # the target() filter enforces, so the matcher and the filter agree.
-VOILES_REQUEST = {"id": "voiles-du-cap-3br-2m", "name": "Les Voiles du Cap, 3+ bed apartment ~€2M", "c": {
+VOILES_REQUEST = {"id": "voiles-du-cap-3br-2m", "name": "Les Voiles du Cap, 3+ bed apartment ~€2M", "agency_ask": True, "c": {
     "sheet_no": "VDC", "transaction_type": "sale", "cities": ["Roquebrune-Cap-Martin"], "kind": "apartment",
-    "bedrooms_min": 3, "price_min_hard": TARGET_PRICE[0], "price_max": TARGET_PRICE[1], "price_max_hard": TARGET_PRICE[1],
+    "bedrooms_min": None, "price_max": None,
     "location_text": "Les Voiles du Cap", "no_budget_floor": False}}
 PRIORITY: dict = {}
 def on_whatsapp(phone: str) -> bool:
@@ -187,16 +188,10 @@ def in_scope(p: dict) -> bool:
 
 
 def target(p: dict) -> bool:
-    """An apartment priced around €2M with at least 3 bedrooms. Villas, houses and parking/cellars are out."""
-    lo, hi = TARGET_PRICE
-    if not p.get("price") or not (lo <= p["price"] <= hi):
-        return False
+    """Any apartment in Les Voiles du Cap, whatever its price or size: it shows the agency holds the building.
+    Villas, houses and parking/cellars are out."""
     kinds = " ".join([str(p.get("property_type") or ""), str(p.get("property_name") or "")] +
                      [str(s.get("property_type") or "") for s in p.get("sources") or []])
-    beds = [p.get("bedrooms")] + [s.get("bedrooms") for s in p.get("sources") or []]
-    beds = [b for b in beds if isinstance(b, (int, float))]
-    if not beds or max(beds) < TARGET_BEDROOMS:
-        return False
     return bool(TARGET_KIND.search(kinds)) and not NOT_TARGET.search(kinds)
 
 
@@ -293,7 +288,14 @@ History with this agency (newest first, "OUT" = Mark):
 Return ONLY JSON: {{"message": "...", "subject": "short email subject or null"}}"""
 
 
-def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], channel: str, avoid: list[str], requests: str = "") -> dict | None:
+# The question for agencies that hold a Voiles du Cap apartment (Mark, 2026-12-12): one ask, no listings.
+ASK_LINE = ("No listing to quote and no links. Ask one question only: do they have a 3-bedroom or bigger apartment in "
+            "Les Voiles du Cap for around €2 million (the price can be a bit lower)? Mention that a client is looking for it. "
+            "Do not ask about any particular property.")
+
+
+def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], channel: str, avoid: list[str], requests: str = "",
+                  agency_ask: bool = False) -> dict | None:
     # Every email shares the client's request (Mark, 14.10 / 16.10), so Mark writes as a broker for a client.
     persona = person.get("persona") or "agent"
     persona_rule = ("Mark is a broker working for a client; he may say 'for my client'." if persona == "agent" else
@@ -316,7 +318,7 @@ def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], c
                           channel_note={"whatsapp": " (WhatsApp)", "email": " (email)", "form": " (the contact form on their website)"}[channel],
                           channel_rule="" if channel == "whatsapp" else
                           "End with a short line asking them to reply by email, then 'Thank you' and 'Mark'. Do not mention WhatsApp or any phone number.",
-                          purpose="first time asking about these properties", props="\n".join(lines), history=hist,
+                          purpose="first time asking about these properties", props=ASK_LINE if agency_ask else "\n".join(lines), history=hist,
                           requests=requests or "(none given)")
     for _ in range(3):  # rewrite drafts that break the rules
         out = chat_json(prompt, temperature=0.8)
@@ -324,7 +326,9 @@ def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], c
         problems = []
         if re.search(r"mark here|i'?m mark\b|i am mark\b|this is mark\b|it'?s mark\b|^\s*hi, mark|new here|private buyer", msg[:70], re.I):
             problems.append("starts with a banned opener")
-        missing = [p["_src"]["source_url"] for p in props if p["_src"].get("source_url") and p["_src"]["source_url"] not in msg]
+        missing = [] if agency_ask else [p["_src"]["source_url"] for p in props if p["_src"].get("source_url") and p["_src"]["source_url"] not in msg]
+        if agency_ask and not re.search(r"bedroom|\b3\b|three", msg, re.I):
+            problems.append("must say the 3-bedroom requirement")
         if missing:
             problems.append("missing links")
         if re.search(r"\b(paris|london|moving|relocat|my wife|my husband|my family|my kids|flying|coming from|visiting from)\b", msg, re.I):
@@ -344,7 +348,7 @@ def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], c
             problems.append("must ask for brochures of similar properties they have directly with the owner, with the client's area and budget")
         if not re.search(r"direct|exclusiv|mandate|owner", bare, re.I):
             problems.append("must also ask whether they have it directly / exclusively (mandate)")
-        if "availab" not in bare.lower() and "still on the market" not in bare.lower():
+        if not agency_ask and "availab" not in bare.lower() and "still on the market" not in bare.lower():
             problems.append("must ask whether it is still available")
         if any(msg[:60].lower() == a[:60].lower() for a in avoid):
             problems.append("same opening as another message")
@@ -562,7 +566,8 @@ def main() -> None:
             used[r] = used.get(r, 0) + 1
         for channel, to in plan:
             who = person if channel != "form" else {**person, "name": None}
-            d = draft_message(who, ctx, agency, props, channel, avoid, related_requests(g, props))
+            d = draft_message(who, ctx, agency, props, channel, avoid, related_requests(g, props),
+                              agency_ask=bool(VOILES_REQUEST.get("agency_ask")))
             if not d:
                 print(f"skip {agency} {channel}: drafting failed")
                 continue
