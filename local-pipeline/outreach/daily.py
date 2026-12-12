@@ -39,7 +39,8 @@ from sync.worker_client import WorkerClient  # noqa: E402
 
 PORTALS = re.compile(r"properties\.lefigaro\.com|immobilier\.notaires\.fr", re.I)
 # Scope (Mark, 2026-12-11): outreach only about Les Voiles du Cap, Roquebrune-Cap-Martin.
-SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap", re.I)
+# Les Voiles du Cap sits in Roquebrune-Cap-Martin: any agency with a listing there is relevant (Mark, 2026-12-12).
+SCOPE = re.compile(r"voiles[\s_+-]+du[\s_+-]+cap|roquebrune|cap[\s_+-]martin", re.I)
 # Never contact (Mark, 2026-12-11): Sotrim, and anyone at Sotrim. Mark has not yet confirmed which
 # Sotrim contacts are Patrizia's, so the whole agency is excluded until he says otherwise.
 # Who to write to (Mark, 2026-12-12): every agency with at least one apartment in Les Voiles du Cap.
@@ -215,7 +216,7 @@ def mandate_source(prop: dict) -> dict | None:
 
 def in_scope(p: dict) -> bool:
     """A matched property that is in Les Voiles du Cap (building name, listing title or URL)."""
-    text = " ".join([str(p.get("building_name") or ""), str(p.get("title") or "")] +
+    text = " ".join([str(p.get("building_name") or ""), str(p.get("title") or ""), str(p.get("city") or "")] +
                     [f"{s.get('listing_title') or ''} {s.get('source_url') or ''} {s.get('building_name') or ''}" for s in p.get("sources") or []])
     return bool(SCOPE.search(text))
 
