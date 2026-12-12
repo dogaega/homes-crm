@@ -105,7 +105,40 @@ VOILES_REQUEST = {"id": "voiles-du-cap-3br-2m", "name": "Les Voiles du Cap, 3+ b
     "sheet_no": "VDC", "transaction_type": "sale", "cities": ["Roquebrune-Cap-Martin"], "kind": "apartment",
     "bedrooms_min": None, "price_max": None,
     "location_text": "Les Voiles du Cap", "no_budget_floor": False}}
-PRIORITY: dict = {}
+PRIORITY = json.loads((Path(__file__).resolve().parents[1] / "data" / "request_priority.json").read_text())
+HOT = re.compile(r"срочно|готов смотреть|смотреть сейчас|актуально|asap|urgent|сейчас", re.I)
+
+
+def priority(r: dict) -> tuple[int, str]:
+    """Score a client request so the hottest ones get outreach first. -1 = skip for now."""
+    c, no = r["c"], r["c"].get("sheet_no") or ""
+    if no in PRIORITY.get("skip", {}):
+        return -1, PRIORITY["skip"][no]
+    if (c.get("status") or "").strip() == "Уточнить":
+        return -1, "needs details first (status Уточнить)"
+    score, why = 0, []
+    if c.get("deadline"):
+        try:
+            days = (dt.datetime.strptime(c["deadline"], "%d.%m.%Y").date() - dt.date.today()).days
+            if days <= 14:
+                score += 40; why.append(f"deadline {c['deadline']}")
+        except ValueError:
+            pass
+    if no in PRIORITY.get("artem_active", []):
+        score += 30; why.append("on Artem's call cards")
+    text = f"{c.get('notes') or ''} {c.get('location_text') or ''}"
+    recent = [d for d in re.findall(r"\b(\d{1,2})\.(\d{2})\b", text)
+              if 0 <= (dt.date.today() - dt.date(dt.date.today().year, int(d[1]), int(d[0]))).days <= 7] if text else []
+    if HOT.search(text) or recent:
+        score += 15; why.append("recent / urgent note")
+    score += {"Подбор": 10, "Новый": 5}.get((c.get("status") or "").strip(), 0)
+    if c.get("price_max") and c.get("cities"):
+        score += 10
+    else:
+        why.append("vague criteria")
+    return score, ", ".join(why) or "normal"
+
+
 def on_whatsapp(phone: str) -> bool:
     """Ask the local Baileys service whether the number has WhatsApp (no message is sent)."""
     import requests
