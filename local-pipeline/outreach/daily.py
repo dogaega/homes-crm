@@ -291,7 +291,7 @@ Return ONLY JSON: {{"message": "...", "subject": "short email subject or null"}}
 # The question for agencies that hold a Voiles du Cap apartment (Mark, 2026-12-12): one ask, no listings.
 ASK_LINE = ("No listing to quote and no links. Ask one question only: do they have a 3-bedroom or bigger apartment in "
             "Les Voiles du Cap for around €2 million (the price can be a bit lower)? Mention that a client is looking for it. "
-            "Do not ask about any particular property.")
+            "If they have one, ask them to send the brochure. Do not ask about any particular property.")
 
 
 def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], channel: str, avoid: list[str], requests: str = "",
@@ -329,6 +329,8 @@ def draft_message(person: dict, ctx: dict, src_agency: str, props: list[dict], c
         missing = [] if agency_ask else [p["_src"]["source_url"] for p in props if p["_src"].get("source_url") and p["_src"]["source_url"] not in msg]
         if agency_ask and not re.search(r"bedroom|\b3\b|three", msg, re.I):
             problems.append("must say the 3-bedroom requirement")
+        if agency_ask and not re.search(r"brochure", msg, re.I):
+            problems.append("must ask for the brochure")
         if missing:
             problems.append("missing links")
         if re.search(r"\b(paris|london|moving|relocat|my wife|my husband|my family|my kids|flying|coming from|visiting from)\b", msg, re.I):
