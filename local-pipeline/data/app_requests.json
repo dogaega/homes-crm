@@ -1,5 +1,5 @@
 {
- "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-13 15:04 (chips + sidebar; no card changes seen; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) (Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
+ "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-14 (Клиенты tab all + Задачи sidebar; Юрий, персонал, Илья, Майкл, Юлия·Ольга cards opened; day counters Илья 52, персонал 46; no new clients; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) Previous: 2026-12-13 15:04 (chips + sidebar; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only)(Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
  "requests": [
   {
    "client": "Юрий Х.",
@@ -23,7 +23,7 @@
    ],
    "apt": true,
    "budget": 600000,
-   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 45 дней as of 2026-12-13 for O-0765 (478k centre terrace), 45 дней for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
+   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 46 дней as of 2026-12-14 for O-0765 (478k centre terrace), 46 дней for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
    "no": ""
   },
   {
@@ -35,7 +35,7 @@
    "apt": true,
    "beds": 2,
    "budget": 25000,
-   "note": "1 year, 2-3 bedrooms. 2026-12-02 app chip: 3 годных (card-level not re-read). Cards: O-0026 Le Mirabeau 26k (ждём материалы — over budget), O-0162 Château Amiral 20k (ушло клиенту), O-0163 Château d'Azur 8k (ушло клиенту)",
+   "note": "1 year, 2-3 bedrooms. 2026-12-14 cards re-read; chip says 3 годных but cards show 0 годных (mismatch open). Cards: O-0026 Le Mirabeau 26k (ждём материалы — over budget), O-0162 Château Amiral 20k (ушло клиенту), O-0163 Château d'Azur 8k (ушло клиенту)",
    "no": "10"
   },
   {
@@ -148,7 +148,7 @@
    "beds": 1,
    "area": 75,
    "budget": 20000,
-   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 51 день as of 2026-12-13 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
+   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 52 дня as of 2026-12-14 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
    "no": "32"
   },
   {
