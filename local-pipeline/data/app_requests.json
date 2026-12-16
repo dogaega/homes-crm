@@ -1,5 +1,5 @@
 {
- "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-15 09:04 (Юрий, персонал cards opened; counters Илья 53, персонал 47; no new clients). Previous: 2026-12-14 15:03 (client-level, cards not re-opened this run; Клиенты tab all + Задачи sidebar; Юрий, персонал, Илья, Майкл, Юлия·Ольга cards opened; day counters Илья 52, персонал 46; no new clients; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) Previous: 2026-12-13 15:04 (chips + sidebar; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only)(Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
+ "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-16 09:04 (Юрий, персонал, Илья, Юлия·Ольга, Анастасия, Майкл брокера cards opened; counters Илья 54, персонал 48; no new clients or cards). Previous: 2026-12-15 09:04 (Юрий, персонал cards opened; counters Илья 53, персонал 47; no new clients). Previous: 2026-12-14 15:03 (client-level, cards not re-opened this run; Клиенты tab all + Задачи sidebar; Юрий, персонал, Илья, Майкл, Юлия·Ольга cards opened; day counters Илья 52, персонал 46; no new clients; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) Previous: 2026-12-13 15:04 (chips + sidebar; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only)(Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
  "requests": [
   {
    "client": "Юрий Х.",
@@ -12,7 +12,7 @@
    ],
    "apt": true,
    "budget": 15000,
-   "note": "СУПЕР 🔥🔥🔥 (2026-11-24). Apartments only, furnished, luxury fresh renovation; Beausoleil first. No request number in Artem's sheet. 5 cards (down from 15): 4 годных (O-0777 Château d'Azur, O-0426 Moneghetti, O-0771 Shakespeare Carré d'Or, O-0779 Shangri-La Port), 1 не актуально (O-0775 Hersilia)",
+   "note": "СУПЕР 🔥🔥🔥 (2026-11-24). Apartments only, furnished, luxury fresh renovation; Beausoleil first. No request number in Artem's sheet. 5 cards: 4 годных (O-0777 Château d'Azur, O-0426 Moneghetti, O-0771 Shakespeare Carré d'Or, O-0779 Shangri-La Port), 1 не актуально (O-0775 Hersilia). Read 2026-12-16 09:04: unchanged",
    "no": ""
   },
   {
@@ -23,7 +23,7 @@
    ],
    "apt": true,
    "budget": 600000,
-   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 47 дней as of 2026-12-15 for O-0765 (478k centre terrace), 47 дней for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
+   "note": "urgent: studio or 1-bed in Cap-d'Ail for staff, budget open, exclusive/mandate preferred. 7 cards: 3 Материалы пришли (O-0762 325k Hugues Savorani, O-0763 357k terrace, O-0768 400k Louis II view) — Mark to review; 2 Пора напомнить 48 дней as of 2026-12-16 for O-0765 (478k centre terrace), 48 дней for O-0767 (350k studio 2023) — agents not responding; 2 Не актуально (O-0760, O-0769 ELISS 2). No request number in Artem's sheet.",
    "no": ""
   },
   {
@@ -148,7 +148,7 @@
    "beds": 1,
    "area": 75,
    "budget": 20000,
-   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 53 дня as of 2026-12-15 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
+   "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 54 дня as of 2026-12-16 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
    "no": "32"
   },
   {
