@@ -1,5 +1,5 @@
 {
- "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-16 09:04 (Юрий, персонал, Илья, Юлия·Ольга, Анастасия, Майкл брокера cards opened; counters Илья 54, персонал 48; no new clients or cards). Previous: 2026-12-15 09:04 (Юрий, персонал cards opened; counters Илья 53, персонал 47; no new clients). Previous: 2026-12-14 15:03 (client-level, cards not re-opened this run; Клиенты tab all + Задачи sidebar; Юрий, персонал, Илья, Майкл, Юлия·Ольга cards opened; day counters Илья 52, персонал 46; no new clients; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) Previous: 2026-12-13 15:04 (chips + sidebar; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only)(Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
+ "_source": "Artem's app «Прозвон · команда», Клиенты tab + Задачи client chips + Все карточки. Last read: 2026-12-16 15:07 (no card changes; Майкл вилла #25 dropped: sheet Архив 20.10, app shows 0 cards for it; Майкл #24 and Анастасия #36 на паузе, not in requests). Previous: 2026-12-16 09:04 (Юрий, персонал, Илья, Юлия·Ольга, Анастасия, Майкл брокера cards opened; counters Илья 54, персонал 48; no new clients or cards). Previous: 2026-12-15 09:04 (Юрий, персонал cards opened; counters Илья 53, персонал 47; no new clients). Previous: 2026-12-14 15:03 (client-level, cards not re-opened this run; Клиенты tab all + Задачи sidebar; Юрий, персонал, Илья, Майкл, Юлия·Ольга cards opened; day counters Илья 52, персонал 46; no new clients; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only) Previous: 2026-12-13 15:04 (chips + sidebar; day counters Илья 51, персонал 45) (Юрий, персонал, Илья, Анастасия, Майкл, Ольга cards opened; Elli/Екатерина/Клиентка Д./Майкл вилла sidebar only)(Юрий, персонал, Илья, Майкл, Юлия·Ольга cards re-read; counters updated; other entries carried forward). Names are internal — never put them in messages to agents.",
  "requests": [
   {
    "client": "Юрий Х.",
@@ -150,18 +150,6 @@
    "budget": 20000,
    "note": "furnished, from 75 m², ready to view now. 2026-12-04: 1 в работе (app chip), O-0046 ждём 42 дня. 16 cards: O-0046 Parc Saint Roman Пора напомнить 54 дня as of 2026-12-16 (agent not responding), O-0002 Fairmont Résidence годный, O-0004 Monte-Carlo Sun годный; rest не актуально or ушло клиенту",
    "no": "32"
-  },
-  {
-   "client": "Клиент брокера Майкла · вилла",
-   "tx": "sale",
-   "towns": [
-    "Cannes",
-    "Antibes"
-   ],
-   "villa": true,
-   "budget": 15000000,
-   "note": "villa to buy, Cannes or Antibes; back on the app chips with 2 cards — O-0203 Antibes Cap d'Antibes (ref SP1839) 9.5M презентация принята, O-0191 Cannes Basse Californie (ref 3000V) 10.25M материалы пришли",
-   "no": "25"
   }
  ],
  "already_on_cards": [
@@ -349,6 +337,9 @@
   "o-0004",
   "saint roman",
   "monte-carlo (carré d'or)",
-  "buckingham"
+  "buckingham",
+  "o-0007",
+  "o-0008",
+  "o-0009"
  ]
 }
